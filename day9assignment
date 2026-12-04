@@ -1,1 +1,52 @@
+CREATE TABLE Orders (
+    ProductID INT PRIMARY KEY,
+    CustomerName VARCHAR(50),
+    Product VARCHAR(50),
+    Qty INT
+);
 
+INSERT INTO Orders VALUES
+(101, 'Arun', 'Laptop', 2),
+(102, 'Ravi', 'Mobile', 5),
+(103, 'Kumar', 'Keyboard', 3),
+(104, 'Priya', 'Mouse', 4);
+
+CREATE TABLE Order_Update (
+    ProductID INT,
+    Product VARCHAR(50),
+    Qty INT
+);
+
+delimiter // 
+CREATE TRIGGER trg_Order_Update
+ON Orders
+AFTER UPDATE
+AS
+BEGIN
+    INSERT INTO Order_Update (ProductID, Product, Qty)
+    SELECT ProductID, Product, Qty
+    FROM inserted;
+END //
+delimiter;
+
+UPDATE Orders
+SET Qty = 10
+WHERE ProductID = 101;
+
+SELECT * FROM Order_Update;
+
+delimiter //
+CREATE FUNCTION GetProduct(@ProductID INT)
+RETURNS VARCHAR(50) AS
+BEGIN
+    DECLARE @Product VARCHAR(50);
+    SELECT @Product = Product
+    FROM Orders
+    WHERE ProductID = @ProductID;
+    RETURN @Product;
+END;
+delimiter ;
+
+SELECT dbo.GetProduct(101) AS ProductName;
+
+SELECT * FROM Orders;
