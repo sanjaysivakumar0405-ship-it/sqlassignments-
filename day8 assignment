@@ -1,0 +1,55 @@
+CREATE TABLE Employee (
+    empid INT PRIMARY KEY,
+    empname VARCHAR(50),
+    empsal DECIMAL(10,2),
+    empdep VARCHAR(50)
+);
+
+CREATE TABLE Employee_Backup (
+    empid INT,
+    empname VARCHAR(50),
+    empsal DECIMAL(10,2),
+    empdep VARCHAR(50)
+);
+
+DELIMITER //
+CREATE PROCEDURE GetEmployeeName(
+    IN p_empid INT,
+    OUT p_empname VARCHAR(50)
+)
+BEGIN
+    SELECT empname
+    INTO p_empname
+    FROM Employee
+    WHERE empid = p_empid;
+END //
+DELIMITER ;
+
+CALL GetEmployeeName(101, @name);
+
+SELECT @name;
+
+DELIMITER //
+CREATE TRIGGER Employee_Insert_Trigger
+AFTER INSERT ON Employee
+FOR EACH ROW
+BEGIN
+    INSERT INTO Employee_Backup
+    (empid, empname, empsal, empdep)
+    VALUES
+    (NEW.empid, NEW.empname, NEW.empsal, NEW.empdep);
+END //
+DELIMITER ;
+
+
+INSERT INTO Employee VALUES
+(101, 'Arun', 25000, 'IT'),
+(102, 'Ravi', 30000, 'HR'),
+(103, 'Kumar', 35000, 'Finance');
+
+SELECT * FROM Employee;
+
+SELECT * FROM Employee_Backup;
+
+CALL GetEmployeeName(101, @name);
+SELECT @name;
